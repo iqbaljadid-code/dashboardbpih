@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Anggaran Haji Reguler 1448 H / 2027 M</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-alt: #f1f5f9;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #0f766e;
+    --primary-light: #ccfbf1;
+    --secondary: #d97706;
+    --secondary-light: #fef3c7;
+    --shadow: 0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
+    --radius: 12px;
+  }
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-alt: #0f172a;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --primary: #14b8a6;
+    --primary-light: rgba(20,184,166,0.16);
+    --secondary: #f59e0b;
+    --secondary-light: rgba(245,158,11,0.16);
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 48px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 0;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; }
+  .brand p { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+  .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn-toggle {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 12px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface-alt);
+    color: var(--text); font-size: 0.8rem; font-weight: 500;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .btn-toggle:hover { border-color: var(--primary); }
+  .unit-switch {
+    display: inline-flex; background: var(--surface-alt);
+    border: 1px solid var(--border); border-radius: 8px; padding: 2px;
+  }
+  .unit-switch button {
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 5px 10px; font-size: 0.78rem; font-weight: 600;
+    border-radius: 6px; cursor: pointer;
+  }
+  .unit-switch button.active {
+    background: var(--surface); color: var(--primary); box-shadow: var(--shadow);
+  }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px; margin-top: 20px;
+  }
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+  }
+  .kpi-label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .kpi-value { font-size: 1.55rem; font-weight: 700; margin-top: 6px; letter-spacing: -0.02em; }
+  .kpi-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+  .kpi-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 0.72rem; font-weight: 600; margin-left: 6px;
+  }
+  .badge-nm { background: var(--primary-light); color: var(--primary); }
+  .badge-bp { background: var(--secondary-light); color: var(--secondary); }
+  .tabs {
+    display: flex; gap: 6px; margin-top: 22px; overflow-x: auto;
+    border-bottom: 1px solid var(--border); padding-bottom: 0;
+  }
+  .tab-btn {
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 10px 16px; font-size: 0.88rem; font-weight: 600;
+    cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap;
+  }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .tab-panel { display: none; margin-top: 20px; }
+  .tab-panel.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+  }
+  .card h2 { font-size: 0.98rem; font-weight: 600; margin-bottom: 4px; }
+  .card p.desc { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 14px; }
+  .chart-wrap { position: relative; height: 310px; }
+  .chart-wrap.tall { height: 390px; }
+  .sub-val { display: block; font-size: 0.72rem; color: var(--primary); font-weight: 500; margin-top: 2px; }
+  .note-sub { display: block; font-size: 0.71rem; color: var(--text-muted); margin-top: 3px; line-height: 1.35; }
+  .filters {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+  }
+  .filters input:not([type="checkbox"]) {
+    padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-size: 0.84rem;
+    min-width: 180px; flex: 1;
+  }
+  .multi-select {
+    position: relative;
+    min-width: 180px;
+    flex: 1;
+    font-family: inherit;
+  }
+  .ms-trigger {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.84rem;
+    cursor: pointer;
+    text-align: left;
+  }
+  .ms-trigger:hover, .multi-select.open .ms-trigger {
+    border-color: var(--primary);
+  }
+  .ms-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ms-arrow {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .ms-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 100%;
+    max-width: 340px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+    z-index: 50;
+    overflow: hidden;
+  }
+  [data-theme="dark"] .ms-menu {
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+  }
+  .multi-select.open .ms-menu {
+    display: block;
+  }
+  .ms-actions {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-alt);
+  }
+  .ms-action-btn {
+    border: none;
+    background: transparent;
+    color: var(--primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+  .ms-action-btn:hover {
+    text-decoration: underline;
+  }
+  .ms-options {
+    max-height: 260px;
+    overflow-y: auto;
+    padding: 4px 0;
+  }
+  .ms-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    font-size: 0.82rem;
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+  }
+  .ms-option:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+  .ms-option input[type="checkbox"] {
+    accent-color: var(--primary);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .table-wrap { overflow-x: auto; max-height: 460px; border: 1px solid var(--border); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  thead { position: sticky; top: 0; background: var(--surface-alt); z-index: 2; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tbody tr:hover { background: var(--surface-alt); }
+  .table-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); flex-wrap: wrap; gap: 8px;
+  }
+  .tag {
+    display: inline-block; padding: 2px 7px; border-radius: 6px;
+    font-size: 0.72rem; font-weight: 600;
+  }
+  @media (max-width: 640px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .kpi-value { font-size: 1.3rem; }
+  }
+  /* Perapian dropdown filter */
+  .ms-menu { width: max-content; max-width: min(360px, calc(100vw - 32px)); text-align: left; }
+  .ms-menu.align-right { left: auto; right: 0; }
+  .ms-actions { align-items: center; padding: 8px 8px; }
+  .ms-options { overflow-x: hidden; padding: 6px; }
+  .ms-option { align-items: flex-start; gap: 10px; padding: 8px; border-radius: 6px; line-height: 1.4; }
+  .ms-option input[type="checkbox"] { width: 16px; height: 16px; margin: 1px 0 0; flex: 0 0 16px; }
+  .ms-option span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .ms-option:has(input:checked) { background: var(--primary-light); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container header-inner">
+    <div class="brand">
+      <h1>Dashboard Anggaran Haji Reguler 1448 H / 2027 M</h1>
+      <p>Kepdirjen PEE2HU No. 79 (Nilai Manfaat) &amp; No. 80 (Bipih) Tahun 2026 &bull; Seluruh anggaran diasumsikan tidak diblokir</p>
+    </div>
+    <div class="header-actions">
+      <div class="unit-switch" role="group" aria-label="Satuan angka">
+        <button data-unit="T" class="active">Triliun</button>
+        <button data-unit="M">Miliar</button>
+        <button data-unit="Rp">Rupiah</button>
+      </div>
+      <button class="btn-toggle" id="themeBtn" title="Ganti tema">🌙 Gelap</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="kpi-grid" id="kpiGrid">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Pagu Gabungan</div>
+      <div class="kpi-value" id="kpiTotal">-</div>
+      <div class="kpi-sub">100% bebas blokir (<span class="jml-satker"></span> Satker)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Bipih (Kepdirjen 80)<span class="kpi-badge badge-bp" id="kpiBpPct"></span></div>
+      <div class="kpi-value" id="kpiBipih">-</div>
+      <div class="kpi-sub">Dominan di Penerbangan &amp; Syarikah</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Nilai Manfaat (Kepdirjen 79)<span class="kpi-badge badge-nm" id="kpiNmPct"></span></div>
+      <div class="kpi-value" id="kpiNM">-</div>
+      <div class="kpi-sub">Dominan di Fullboard Syarikah</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total Jemaah Penerbangan</div>
+      <div class="kpi-value" id="kpiJemaah">-</div>
+      <div class="kpi-sub" id="kpiPhdSub">PHD &amp; KBIHU: -</div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="ringkasan">Ringkasan Eksekutif</button>
+    <button class="tab-btn" data-tab="daerah">Kanwil &amp; Asrama Haji</button>
+    <button class="tab-btn" data-tab="penerbangan">Penerbangan per Embarkasi</button>
+    <button class="tab-btn" data-tab="rinci">Rincian Akun (Drill-Down)</button>
+  </nav>
+
+  <!-- TAB 1: RINGKASAN -->
+  <section class="tab-panel active" id="tab-ringkasan">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Proporsi Sumber Dana</h2>
+        <p class="desc">Perbandingan total Nilai Manfaat vs Bipih</p>
+        <div class="chart-wrap"><canvas id="chartSumber"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Pagu per Kelompok Satuan Kerja</h2>
+        <p class="desc">Distribusi anggaran pada KUH, Pusat, Kanwil, dan Asrama Haji</p>
+        <div class="chart-wrap"><canvas id="chartKelompok"></canvas></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <h2>Distribusi Anggaran per Komponen Utama</h2>
+      <p class="desc">Seluruh 12 komponen biaya gabungan (Nilai Manfaat + Bipih)</p>
+      <div class="chart-wrap tall"><canvas id="chartKomponen"></canvas></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: DAERAH -->
+  <section class="tab-panel" id="tab-daerah">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Top 10 Kanwil Provinsi</h2>
+        <p class="desc">Berdasarkan total pagu gabungan (Rp)</p>
+        <div class="chart-wrap tall"><canvas id="chartKanwil"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Top 10 Asrama Haji</h2>
+        <p class="desc">Berdasarkan total pagu gabungan (Rp)</p>
+        <div class="chart-wrap tall"><canvas id="chartAsrama"></canvas></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <h2>Daftar Seluruh Satuan Kerja (<span class="jml-satker"></span> Satker)</h2>
+      <div class="filters">
+        <div class="multi-select" id="filterSatkerKel" data-label="Semua Kelompok">
+          <button type="button" class="ms-trigger">
+            <span class="ms-label">Semua Kelompok</span>
+            <span class="ms-arrow">▾</span>
+          </button>
+          <div class="ms-menu">
+            <div class="ms-actions">
+              <button type="button" class="ms-action-btn" data-action="all">Pilih Semua</button>
+              <button type="button" class="ms-action-btn" data-action="clear">Reset</button>
+            </div>
+            <div class="ms-options">
+              <label class="ms-option"><input type="checkbox" value="KUH"> <span>KUH Jeddah</span></label>
+              <label class="ms-option"><input type="checkbox" value="Pusat"> <span>Pusat</span></label>
+              <label class="ms-option"><input type="checkbox" value="Kanwil"> <span>Kanwil</span></label>
+              <label class="ms-option"><input type="checkbox" value="Asrama Haji"> <span>Asrama Haji</span></label>
+            </div>
+          </div>
+        </div>
+        <input type="text" id="searchSatker" placeholder="Cari nama satuan kerja...">
+      </div>
+      <div class="table-wrap">
+        <table id="tableSatker">
+          <thead>
+            <tr>
+              <th>Lamp.</th>
+              <th>Satuan Kerja</th>
+              <th>Kelompok</th>
+              <th class="num">Nilai Manfaat</th>
+              <th class="num">Bipih</th>
+              <th class="num">Gabungan</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PENERBANGAN -->
+  <section class="tab-panel" id="tab-penerbangan">
+    <div class="card">
+      <h2>Biaya Penerbangan per Embarkasi (Bipih)</h2>
+      <p class="desc">Total biaya gabungan Jemaah Reguler serta PHD &amp; KBIHU</p>
+      <div class="chart-wrap tall"><canvas id="chartPenerbangan"></canvas></div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <h2>Rincian Tarif &amp; Volume per Embarkasi</h2>
+      <div class="table-wrap">
+        <table id="tablePenerbangan">
+          <thead>
+            <tr>
+              <th>Embarkasi</th>
+              <th class="num">Jemaah</th>
+              <th class="num">Tarif Jemaah</th>
+              <th class="num">PHD &amp; KBIHU</th>
+              <th class="num">Tarif PHD</th>
+              <th class="num">Total Biaya</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: RINCI -->
+  <section class="tab-panel" id="tab-rinci">
+    <div class="card">
+      <h2>Data Rinci Seluruh Lampiran (Tanpa Kolom Blokir)</h2>
+      <p class="desc">Gunakan filter di bawah untuk menelusuri kode akun, uraian, atau satker tertentu.</p>
+      <div class="filters">
+        <div class="multi-select" id="rFilterKel" data-label="Semua Kelompok">
+          <button type="button" class="ms-trigger">
+            <span class="ms-label">Semua Kelompok</span>
+            <span class="ms-arrow">▾</span>
+          </button>
+          <div class="ms-menu">
+            <div class="ms-actions">
+              <button type="button" class="ms-action-btn" data-action="all">Pilih Semua</button>
+              <button type="button" class="ms-action-btn" data-action="clear">Reset</button>
+            </div>
+            <div class="ms-options"></div>
+          </div>
+        </div>
+        <div class="multi-select" id="rFilterSatker" data-label="Semua Satker">
+          <button type="button" class="ms-trigger">
+            <span class="ms-label">Semua Satker</span>
+            <span class="ms-arrow">▾</span>
+          </button>
+          <div class="ms-menu">
+            <div class="ms-actions">
+              <button type="button" class="ms-action-btn" data-action="all">Pilih Semua</button>
+              <button type="button" class="ms-action-btn" data-action="clear">Reset</button>
+            </div>
+            <div class="ms-options"></div>
+          </div>
+        </div>
+        <div class="multi-select" id="rFilterSumber" data-label="Semua Sumber Dana">
+          <button type="button" class="ms-trigger">
+            <span class="ms-label">Semua Sumber Dana</span>
+            <span class="ms-arrow">▾</span>
+          </button>
+          <div class="ms-menu">
+            <div class="ms-actions">
+              <button type="button" class="ms-action-btn" data-action="all">Pilih Semua</button>
+              <button type="button" class="ms-action-btn" data-action="clear">Reset</button>
+            </div>
+            <div class="ms-options">
+              <label class="ms-option"><input type="checkbox" value="Nilai Manfaat"> <span>Nilai Manfaat</span></label>
+              <label class="ms-option"><input type="checkbox" value="Bipih"> <span>Bipih</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="multi-select" id="rFilterKomp" data-label="Semua Komponen">
+          <button type="button" class="ms-trigger">
+            <span class="ms-label">Semua Komponen</span>
+            <span class="ms-arrow">▾</span>
+          </button>
+          <div class="ms-menu">
+            <div class="ms-actions">
+              <button type="button" class="ms-action-btn" data-action="all">Pilih Semua</button>
+              <button type="button" class="ms-action-btn" data-action="clear">Reset</button>
+            </div>
+            <div class="ms-options"></div>
+          </div>
+        </div>
+        <div class="multi-select" id="rFilterAkun" data-label="Semua Akun / Uraian">
+          <button type="button" class="ms-trigger">
+            <span class="ms-label">Semua Akun / Uraian</span>
+            <span class="ms-arrow">▾</span>
+          </button>
+          <div class="ms-menu">
+            <div class="ms-actions">
+              <button type="button" class="ms-action-btn" data-action="all">Pilih Semua</button>
+              <button type="button" class="ms-action-btn" data-action="clear">Reset</button>
+            </div>
+            <div class="ms-options"></div>
+          </div>
+        </div>
+        <input type="text" id="rSearch" placeholder="Cari akun, uraian, atau satker...">
+      </div>
+      <div class="table-wrap">
+        <table id="tableRinci">
+          <thead>
+            <tr>
+              <th>Lamp.</th>
+              <th>Satker</th>
+              <th>Komponen</th>
+              <th>Akun</th>
+              <th>Uraian</th>
+              <th class="num">Vol</th>
+              <th>Satuan</th>
+              <th class="num">Jumlah (Rp)</th>
+              <th>Sumber</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <span id="rInfo">Menampilkan 0 baris</span>
+        <strong id="rTotal">Total: Rp 0</strong>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script type="text/plain" id="app">
+if (!window.RINCI || !window.PENERBANGAN) {
+  document.body.innerHTML = '<p style="padding:24px">Data tidak terbaca. Pastikan <b>Google Sheet</b> satu folder dengan file ini dan tidak ada tanda koma atau kurung yang salah.</p>';
+  throw new Error('Google Sheet tidak terbaca');
+}
+const DATA = (() => {
+  const satker = new Map(), komp = new Map(), split = new Map();
+  window.RINCI.forEach((r, i) => {
+    const [lampiran, nama, kelompok, komponen, , , , , , jumlah, sumber] = r;
+    if (!['Nilai Manfaat', 'Bipih'].includes(sumber) || !Number.isFinite(jumlah))
+      alert(`Periksa Google Sheet, rincian ke-${i + 1} (${nama}): sumber atau jumlah tidak valid.`);
+    const s = satker.get(nama) || { lampiran, satker: nama, kelompok, nm: 0, bipih: 0, gabungan: 0 };
+    s[sumber === 'Bipih' ? 'bipih' : 'nm'] += jumlah;
+    s.gabungan += jumlah;
+    satker.set(nama, s);
+    komp.set(komponen, (komp.get(komponen) || 0) + jumlah);
+    const key = komponen + '|' + sumber;
+    const p = split.get(key) || { komponen, sumber, total: 0 };
+    p.total += jumlah;
+    split.set(key, p);
+  });
+  return {
+    satker: [...satker.values()],
+    komponenTotal: [...komp].map(([komponen, total]) => ({ komponen, total })).sort((a, b) => b.total - a.total),
+    komponenSplit: [...split.values()],
+    penerbangan: window.PENERBANGAN,
+    rinci: window.RINCI
+  };
+})();
+document.querySelectorAll('.jml-satker').forEach(e => e.textContent = DATA.satker.length);
+
+let currentUnit = 'T';
+const SAR_RATE = 4666.67;
+const charts = {};
+
+const fmtNumber = (val, decimals = 2) =>
+  new Intl.NumberFormat('id-ID', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(val);
+
+const fmtMoney = (val) => {
+  if (currentUnit === 'T') return 'Rp ' + fmtNumber(val / 1e12, 2) + ' T';
+  if (currentUnit === 'M') return 'Rp ' + fmtNumber(val / 1e9, 2) + ' M';
+  return 'Rp ' + fmtNumber(val, 2);
+};
+
+const fmtRpFull = (val) => 'Rp ' + fmtNumber(val, 2);
+const fmtSar = (val) => 'SAR ' + fmtNumber(val / SAR_RATE, 2);
+const fmtMoneyWithSar = (val, isKUH) => isKUH ? `${fmtMoney(val)}<span class="sub-val">${fmtSar(val)}</span>` : fmtMoney(val);
+const fmtRpWithSar = (val, isKUH) => isKUH ? `${fmtRpFull(val)}<span class="sub-val">${fmtSar(val)}</span>` : fmtRpFull(val);
+
+// Custom Chart.js plugin to render static value labels on charts
+const valueLabelsPlugin = {
+  id: 'valueLabelsPlugin',
+  afterDatasetsDraw(chart, args, pluginOptions) {
+    if (pluginOptions && pluginOptions.enabled === false) return;
+    const { ctx } = chart;
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const textColor = isDark ? '#f1f5f9' : '#0f172a';
+    const isHorizontal = chart.config.options.indexAxis === 'y';
+    const isDoughnut = chart.config.type === 'doughnut';
+    const isStacked = !isDoughnut && chart.config.options.scales?.x?.stacked;
+
+    ctx.save();
+    ctx.font = '600 10.5px Inter, sans-serif';
+    ctx.textBaseline = 'middle';
+
+    if (isDoughnut) {
+      const meta = chart.getDatasetMeta(0);
+      const total = chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+      meta.data.forEach((arc, i) => {
+        const val = chart.data.datasets[0].data[i];
+        const pct = total ? ((val / total) * 100).toFixed(2) : '0.00';
+        const pos = arc.tooltipPosition();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.fillText(fmtMoney(val), pos.x, pos.y - 7);
+        ctx.font = '500 10px Inter, sans-serif';
+        ctx.fillText(`(${pct}%)`, pos.x, pos.y + 8);
+        ctx.font = '600 10.5px Inter, sans-serif';
+      });
+      ctx.restore();
+      return;
+    }
+
+    chart.data.datasets.forEach((dataset, datasetIndex) => {
+      const meta = chart.getDatasetMeta(datasetIndex);
+      if (meta.hidden) return;
+      meta.data.forEach((bar, i) => {
+        const val = dataset.data[i];
+        if (val == null) return;
+        const labelText = (pluginOptions && pluginOptions.formatter)
+          ? pluginOptions.formatter(val, datasetIndex, i)
+          : fmtMoney(val);
+
+        ctx.fillStyle = textColor;
+        if (isHorizontal) {
+          ctx.textAlign = 'left';
+          ctx.fillText(labelText, bar.x + 6, bar.y);
+        } else if (isStacked) {
+          const height = Math.abs(bar.base - bar.y);
+          if (height >= 18) {
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.fillText(labelText, bar.x, (bar.y + bar.base) / 2);
+          } else {
+            ctx.textAlign = 'center';
+            ctx.fillText(labelText, bar.x, bar.y - 9);
+          }
+        } else {
+          ctx.textAlign = 'center';
+          ctx.fillText(labelText, bar.x, bar.y - 9);
+        }
+      });
+    });
+
+    ctx.restore();
+  }
+};
+Chart.register(valueLabelsPlugin);
+
+function getThemeColors() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  return {
+    text: isDark ? '#e2e8f0' : '#334155',
+    grid: isDark ? '#334155' : '#e2e8f0',
+    primary: isDark ? '#14b8a6' : '#0f766e',
+    secondary: isDark ? '#f59e0b' : '#d97706',
+    palette: ['#0f766e', '#d97706', '#2563eb', '#7c3aed', '#0891b2', '#64748b']
+  };
+}
+
+function renderKPIs() {
+  const totalNM = DATA.satker.reduce((s, r) => s + r.nm, 0);
+  const totalBP = DATA.satker.reduce((s, r) => s + r.bipih, 0);
+  const totalGab = totalNM + totalBP;
+  const totalJem = DATA.penerbangan.reduce((s, r) => s + r.jemaah, 0);
+  const totalPhd = DATA.penerbangan.reduce((s, r) => s + r.phd, 0);
+
+  document.getElementById('kpiTotal').textContent = fmtMoney(totalGab);
+  document.getElementById('kpiBipih').textContent = fmtMoney(totalBP);
+  document.getElementById('kpiNM').textContent = fmtMoney(totalNM);
+  const kuh = DATA.satker.find(r => r.kelompok === 'KUH');
+  document.getElementById('kpiBpPct').textContent = fmtNumber((totalBP / totalGab) * 100, 2) + '%';
+  document.getElementById('kpiNmPct').textContent = fmtNumber((totalNM / totalGab) * 100, 2) + '%';
+  if (kuh) {
+    const kpiSub = document.querySelector('#kpiGrid .kpi-card:first-child .kpi-sub');
+    kpiSub.innerHTML = `100% bebas blokir (${DATA.satker.length} Satker)<span class="note-sub">KUH: ${fmtMoney(kuh.gabungan)} (${fmtSar(kuh.gabungan)})</span>`;
+  }
+  document.getElementById('kpiJemaah').textContent = fmtNumber(totalJem, 0);
+  document.getElementById('kpiPhdSub').textContent = 'PHD & KBIHU: ' + fmtNumber(totalPhd, 0) + ' orang';
+}
+
+function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+function renderCharts() {
+  const c = getThemeColors();
+  Chart.defaults.color = c.text;
+  Chart.defaults.font.family = 'Inter, sans-serif';
+
+  // 1. Sumber Dana Donut
+  const totalNM = DATA.satker.reduce((s, r) => s + r.nm, 0);
+  const totalBP = DATA.satker.reduce((s, r) => s + r.bipih, 0);
+  destroyChart('chartSumber');
+  charts['chartSumber'] = new Chart(document.getElementById('chartSumber'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Nilai Manfaat', 'Bipih'],
+      datasets: [{ data: [totalNM, totalBP], backgroundColor: [c.primary, c.secondary], borderWidth: 0 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' },
+        valueLabelsPlugin: { enabled: true },
+        tooltip: { callbacks: { label: ctx => `${ctx.label}: ${fmtMoney(ctx.raw)}` } }
+      }
+    }
+  });
+
+  // 2. Kelompok Satker Stacked Bar
+  const kelompokOrder = ['KUH', 'Pusat', 'Kanwil', 'Asrama Haji'];
+  const nmByKel = kelompokOrder.map(k => DATA.satker.filter(r => r.kelompok === k).reduce((s, r) => s + r.nm, 0));
+  const bpByKel = kelompokOrder.map(k => DATA.satker.filter(r => r.kelompok === k).reduce((s, r) => s + r.bipih, 0));
+  destroyChart('chartKelompok');
+  charts['chartKelompok'] = new Chart(document.getElementById('chartKelompok'), {
+    type: 'bar',
+    data: {
+      labels: kelompokOrder,
+      datasets: [
+        { label: 'Nilai Manfaat', data: nmByKel, backgroundColor: c.primary, borderRadius: 4 },
+        { label: 'Bipih', data: bpByKel, backgroundColor: c.secondary, borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { stacked: true, grid: { display: false } },
+        y: { stacked: true, grid: { color: c.grid }, ticks: { callback: v => currentUnit === 'T' ? (v/1e12).toFixed(1)+'T' : (v/1e9).toFixed(0)+'M' } }
+      },
+      layout: { padding: { top: 22 } },
+      plugins: {
+        legend: { position: 'bottom' },
+        valueLabelsPlugin: { enabled: true, formatter: (v, dsIdx) => currentUnit === 'T' ? (v/1e12).toFixed(2)+'T' : (v/1e9).toFixed(2)+'M' },
+        tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmtMoney(ctx.raw)}` } }
+      }
+    }
+  });
+
+  // 3. Komponen Utama Horizontal Bar
+  destroyChart('chartKomponen');
+  charts['chartKomponen'] = new Chart(document.getElementById('chartKomponen'), {
+    type: 'bar',
+    data: {
+      labels: DATA.komponenTotal.map(d => d.komponen),
+      datasets: [{ label: 'Total Pagu', data: DATA.komponenTotal.map(d => d.total), backgroundColor: c.primary, borderRadius: 4 }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { grid: { color: c.grid }, ticks: { callback: v => currentUnit === 'T' ? (v/1e12).toFixed(1)+'T' : (v/1e9).toFixed(0)+'M' } },
+        y: { grid: { display: false } }
+      },
+      layout: { padding: { right: 86, top: 18 } },
+      plugins: {
+        legend: { display: false },
+        valueLabelsPlugin: { enabled: true, formatter: v => fmtMoney(v) },
+        tooltip: { callbacks: { label: ctx => fmtMoney(ctx.raw) } }
+      }
+    }
+  });
+
+  // 4. Top 10 Kanwil
+  const topKanwil = [...DATA.satker].filter(r => r.kelompok === 'Kanwil').sort((a,b) => b.gabungan - a.gabungan).slice(0, 10);
+  destroyChart('chartKanwil');
+  charts['chartKanwil'] = new Chart(document.getElementById('chartKanwil'), {
+    type: 'bar',
+    data: {
+      labels: topKanwil.map(d => d.satker.replace('Kanwil ', '')),
+      datasets: [{ label: 'Gabungan', data: topKanwil.map(d => d.gabungan), backgroundColor: c.primary, borderRadius: 4 }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { grid: { color: c.grid }, ticks: { callback: v => (v/1e9).toFixed(0)+'M' } },
+        y: { grid: { display: false } }
+      },
+      layout: { padding: { right: 86 } },
+      plugins: {
+        legend: { display: false },
+        valueLabelsPlugin: { enabled: true, formatter: v => (v/1e9).toFixed(2)+'M' },
+        tooltip: { callbacks: { label: ctx => fmtRpFull(ctx.raw) } }
+      }
+    }
+  });
+
+  // 5. Top 10 Asrama Haji
+  const topAsrama = [...DATA.satker].filter(r => r.kelompok === 'Asrama Haji').sort((a,b) => b.gabungan - a.gabungan).slice(0, 10);
+  destroyChart('chartAsrama');
+  charts['chartAsrama'] = new Chart(document.getElementById('chartAsrama'), {
+    type: 'bar',
+    data: {
+      labels: topAsrama.map(d => d.satker.replace('Asrama Haji ', '')),
+      datasets: [{ label: 'Gabungan', data: topAsrama.map(d => d.gabungan), backgroundColor: c.secondary, borderRadius: 4 }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { grid: { color: c.grid }, ticks: { callback: v => (v/1e9).toFixed(1)+'M' } },
+        y: { grid: { display: false } }
+      },
+      layout: { padding: { right: 86 } },
+      plugins: {
+        legend: { display: false },
+        valueLabelsPlugin: { enabled: true, formatter: v => (v/1e9).toFixed(2)+'M' },
+        tooltip: { callbacks: { label: ctx => fmtRpFull(ctx.raw) } }
+      }
+    }
+  });
+
+  // 6. Penerbangan
+  const sortedPen = [...DATA.penerbangan].sort((a,b) => b.total - a.total);
+  destroyChart('chartPenerbangan');
+  charts['chartPenerbangan'] = new Chart(document.getElementById('chartPenerbangan'), {
+    type: 'bar',
+    data: {
+      labels: sortedPen.map(d => d.embarkasi.split(' (')[0]),
+      datasets: [{ label: 'Total Biaya Penerbangan', data: sortedPen.map(d => d.total), backgroundColor: c.secondary, borderRadius: 4 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { grid: { display: false } },
+        y: { grid: { color: c.grid }, ticks: { callback: v => (v/1e12).toFixed(1)+'T' } }
+      },
+      layout: { padding: { right: 86, top: 18 } },
+      plugins: {
+        legend: { display: false },
+        valueLabelsPlugin: { enabled: true, formatter: v => fmtMoney(v) },
+        tooltip: { callbacks: { label: ctx => fmtMoney(ctx.raw) } }
+      }
+    }
+  });
+}
+
+function getMultiSelectValues(id) {
+  const el = document.getElementById(id);
+  if (!el) return [];
+  return Array.from(el.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+}
+
+function updateMultiSelectLabel(container) {
+  const labelEl = container.querySelector('.ms-label');
+  const defaultLabel = container.dataset.label || 'Semua';
+  const selected = getMultiSelectValues(container.id);
+  if (selected.length === 0) {
+    labelEl.textContent = defaultLabel;
+  } else if (selected.length === 1) {
+    labelEl.textContent = selected[0];
+  } else {
+    labelEl.textContent = `${selected.length} dipilih`;
+  }
+}
+
+function setMultiSelectOptions(id, items, preserveSelected = []) {
+  const container = document.getElementById(id);
+  if (!container) return;
+  const box = container.querySelector('.ms-options');
+  const selectedSet = new Set(preserveSelected);
+  box.innerHTML = items.map(item => `
+    <label class="ms-option">
+      <input type="checkbox" value="${item}" ${selectedSet.has(item) ? 'checked' : ''}>
+      <span>${item}</span>
+    </label>
+  `).join('');
+  updateMultiSelectLabel(container);
+}
+
+function initMultiSelects() {
+  const containers = document.querySelectorAll('.multi-select');
+  containers.forEach(container => {
+    const trigger = container.querySelector('.ms-trigger');
+    const menu = container.querySelector('.ms-menu');
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      containers.forEach(c => { if (c !== container) c.classList.remove('open'); });
+      container.classList.toggle('open');
+      menu.classList.remove('align-right');
+      if (menu.getBoundingClientRect().right > document.documentElement.clientWidth - 8) menu.classList.add('align-right');
+    });
+
+    menu.addEventListener('click', (e) => e.stopPropagation());
+
+    menu.querySelectorAll('.ms-action-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const selectAll = btn.dataset.action === 'all';
+        container.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = selectAll; });
+        updateMultiSelectLabel(container);
+        handleMultiSelectChange(container.id);
+      });
+    });
+
+    container.addEventListener('change', (e) => {
+      if (e.target.matches('input[type="checkbox"]')) {
+        updateMultiSelectLabel(container);
+        handleMultiSelectChange(container.id);
+      }
+    });
+  });
+
+  document.addEventListener('click', () => {
+    containers.forEach(c => c.classList.remove('open'));
+  });
+}
+
+function handleMultiSelectChange(id) {
+  if (id === 'filterSatkerKel') {
+    renderSatkerTable();
+    return;
+  }
+  if (id === 'rFilterKel') {
+    populateRinciSatker();
+    populateRinciAkun();
+    renderRinciTable();
+    return;
+  }
+  if (id === 'rFilterKomp' || id === 'rFilterSumber') {
+    populateRinciAkun();
+    renderRinciTable();
+    return;
+  }
+  if (['rFilterSatker', 'rFilterAkun'].includes(id)) {
+    renderRinciTable();
+  }
+}
+
+function renderSatkerTable() {
+  const selectedKel = getMultiSelectValues('filterSatkerKel');
+  const q = document.getElementById('searchSatker').value.toLowerCase();
+  const rows = DATA.satker.filter(r =>
+    (selectedKel.length === 0 || selectedKel.includes(r.kelompok)) &&
+    r.satker.toLowerCase().includes(q)
+  );
+  const tbody = document.querySelector('#tableSatker tbody');
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.lampiran}</td>
+      <td><strong>${r.satker}</strong></td>
+      <td>${r.kelompok}</td>
+      <td class="num">${fmtMoney(r.nm)}</td>
+      <td class="num">${fmtMoney(r.bipih)}</td>
+      <td class="num"><strong>${fmtMoney(r.gabungan)}</strong></td>
+    </tr>
+  `).join('');
+}
+
+function renderPenerbanganTable() {
+  const tbody = document.querySelector('#tablePenerbangan tbody');
+  const sorted = [...DATA.penerbangan].sort((a,b) => b.total - a.total);
+  tbody.innerHTML = sorted.map(r => `
+    <tr>
+      <td><strong>${r.embarkasi}</strong></td>
+      <td class="num">${fmtNumber(r.jemaah, 0)}</td>
+      <td class="num">${fmtMoney(r.tarif_jemaah)}</td>
+      <td class="num">${fmtNumber(r.phd, 0)}</td>
+      <td class="num">${fmtMoney(r.tarif_phd)}</td>
+      <td class="num"><strong>${fmtMoney(r.total)}</strong></td>
+    </tr>
+  `).join('');
+}
+
+function populateRinciSatker() {
+  const selectedKel = getMultiSelectValues('rFilterKel');
+  const prevSelected = getMultiSelectValues('rFilterSatker');
+  const satkers = [...new Set(
+    DATA.rinci
+      .filter(r => selectedKel.length === 0 || selectedKel.includes(r[2]))
+      .map(r => r[1])
+      .filter(Boolean)
+  )];
+  const kept = prevSelected.filter(s => satkers.includes(s));
+  setMultiSelectOptions('rFilterSatker', satkers, kept);
+}
+
+function populateRinciAkun() {
+  const selectedKel = getMultiSelectValues('rFilterKel');
+  const selectedKomp = getMultiSelectValues('rFilterKomp');
+  const selectedSbr = getMultiSelectValues('rFilterSumber');
+  const prevSelected = getMultiSelectValues('rFilterAkun');
+  const akuns = [...new Set(
+    DATA.rinci
+      .filter(r =>
+        (selectedKel.length === 0 || selectedKel.includes(r[2])) &&
+        (selectedKomp.length === 0 || selectedKomp.includes(r[3])) &&
+        (selectedSbr.length === 0 || selectedSbr.includes(r[10]))
+      )
+      .map(r => `${r[4]} - ${r[5]}`)
+      .filter(Boolean)
+  )].sort();
+  const kept = prevSelected.filter(a => akuns.includes(a));
+  setMultiSelectOptions('rFilterAkun', akuns, kept);
+}
+
+function populateRinciFilters() {
+  const kels = [...new Set(DATA.rinci.map(r => r[2]).filter(Boolean))];
+  const komps = [...new Set(DATA.rinci.map(r => r[3]).filter(Boolean))].sort();
+  setMultiSelectOptions('rFilterKel', kels);
+  setMultiSelectOptions('rFilterKomp', komps);
+  populateRinciSatker();
+  populateRinciAkun();
+}
+
+function renderRinciTable() {
+  const selectedKel = getMultiSelectValues('rFilterKel');
+  const selectedSat = getMultiSelectValues('rFilterSatker');
+  const selectedSbr = getMultiSelectValues('rFilterSumber');
+  const selectedKomp = getMultiSelectValues('rFilterKomp');
+  const selectedAkun = getMultiSelectValues('rFilterAkun');
+  const q = document.getElementById('rSearch').value.toLowerCase();
+
+  const filtered = DATA.rinci.filter(r =>
+    (selectedKel.length === 0 || selectedKel.includes(r[2])) &&
+    (selectedSat.length === 0 || selectedSat.includes(r[1])) &&
+    (selectedSbr.length === 0 || selectedSbr.includes(r[10])) &&
+    (selectedKomp.length === 0 || selectedKomp.includes(r[3])) &&
+    (selectedAkun.length === 0 || selectedAkun.includes(`${r[4]} - ${r[5]}`)) &&
+    (r[1].toLowerCase().includes(q) || r[4].toLowerCase().includes(q) || r[5].toLowerCase().includes(q))
+  );
+
+  const sum = filtered.reduce((s, r) => s + r[9], 0);
+  const display = filtered.slice(0, 200);
+  const tbody = document.querySelector('#tableRinci tbody');
+  tbody.innerHTML = display.map(r => `
+    <tr>
+      <td>${r[0]}</td>
+      <td>${r[1]}</td>
+      <td>${r[3]}</td>
+      <td><code>${r[4]}</code></td>
+      <td>${r[5]}</td>
+      <td class="num">${fmtNumber(r[6], 2)}</td>
+      <td>${r[7]}</td>
+      <td class="num"><strong>${fmtMoney(r[9])}</strong></td>
+      <td><span class="tag ${r[10] === 'Nilai Manfaat' ? 'badge-nm' : 'badge-bp'}">${r[10]}</span></td>
+    </tr>
+  `).join('');
+
+  document.getElementById('rInfo').textContent = filtered.length > 200
+    ? `Menampilkan 200 dari ${filtered.length} baris (gunakan filter untuk mempersempit)`
+    : `Menampilkan ${filtered.length} baris`;
+  document.getElementById('rTotal').textContent = 'Total Filter: ' + fmtMoney(sum);
+}
+
+// Events
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+document.querySelectorAll('.unit-switch button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.unit-switch button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentUnit = btn.dataset.unit;
+    renderKPIs();
+    renderCharts();
+    renderSatkerTable();
+    renderPenerbanganTable();
+    renderRinciTable();
+  });
+});
+
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ Terang' : '🌙 Gelap';
+  renderCharts();
+});
+
+document.getElementById('searchSatker').addEventListener('input', renderSatkerTable);
+document.getElementById('rSearch').addEventListener('input', renderRinciTable);
+
+// Init
+initMultiSelects();
+populateRinciFilters();
+renderKPIs();
+renderCharts();
+renderSatkerTable();
+renderPenerbanganTable();
+renderRinciTable();
+</script>
+<div id="gate" style="position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px">
+  <div class="card" style="width:100%;max-width:340px">
+    <h2>Dashboard Anggaran Haji 2027</h2>
+    <p class="desc">Masukkan PIN untuk membuka data.</p>
+    <input id="pin" type="password" autocomplete="off" aria-label="PIN" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:1rem">
+    <button id="go" class="btn-toggle" style="width:100%;justify-content:center;margin-top:10px">Buka</button>
+    <p id="msg" class="desc" role="status" style="margin:10px 0 0"></p>
+  </div>
+</div>
+<script>
+const API_URL = 'TEMPEL_URL_WEB_APP_DI_SINI';
+const pin = document.getElementById('pin'), go = document.getElementById('go'), msg = document.getElementById('msg');
+async function buka() {
+  if (go.disabled || !pin.value) return;
+  go.disabled = true; msg.textContent = 'Memeriksa PIN...';
+  try {
+    const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ pin: pin.value }) });
+    const out = await res.json();
+    if (!out.ok) { msg.textContent = out.error; go.disabled = false; return; }
+    window.RINCI = out.rinci;
+    window.PENERBANGAN = out.penerbangan;
+    document.getElementById('gate').remove();
+    const s = document.createElement('script');
+    s.textContent = document.getElementById('app').textContent;
+    document.body.appendChild(s);
+  } catch (e) {
+    msg.textContent = 'Gagal mengambil data. Periksa koneksi dan URL web app.';
+    go.disabled = false;
+  }
+}
+go.addEventListener('click', buka);
+pin.addEventListener('keydown', e => { if (e.key === 'Enter') buka(); });
+</script>
+</body>
+</html>
