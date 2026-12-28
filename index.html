@@ -265,7 +265,7 @@
   <div class="container header-inner">
     <div class="brand">
       <h1>Dashboard Anggaran Haji Reguler 1448 H / 2027 M</h1>
-      <p></p>
+      <p>Kepdirjen PEE2HU No. 79 (Nilai Manfaat) &amp; No. 80 (Bipih) Tahun 2026 &bull; Seluruh anggaran diasumsikan tidak diblokir</p>
     </div>
     <div class="header-actions">
       <div class="unit-switch" role="group" aria-label="Satuan angka">
@@ -283,20 +283,20 @@
     <div class="kpi-card">
       <div class="kpi-label">Total Pagu Gabungan</div>
       <div class="kpi-value" id="kpiTotal">-</div>
-      <div class="kpi-sub">(<span class="jml-satker"></span> Satker)</div>
+      <div class="kpi-sub">100% bebas blokir (<span class="jml-satker"></span> Satker)</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Bipih<span class="kpi-badge badge-bp" id="kpiBpPct"></span></div>
+      <div class="kpi-label">Bipih (Kepdirjen 80)<span class="kpi-badge badge-bp" id="kpiBpPct"></span></div>
       <div class="kpi-value" id="kpiBipih">-</div>
-      <div class="kpi-sub">Terbesar di Komponen Penerbangan &amp; Syarikah</div>
+      <div class="kpi-sub">Dominan di Penerbangan &amp; Syarikah</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Nilai Manfaat<span class="kpi-badge badge-nm" id="kpiNmPct"></span></div>
+      <div class="kpi-label">Nilai Manfaat (Kepdirjen 79)<span class="kpi-badge badge-nm" id="kpiNmPct"></span></div>
       <div class="kpi-value" id="kpiNM">-</div>
-      <div class="kpi-sub">Terbesar di Komponen Fullboard Syarikah</div>
+      <div class="kpi-sub">Dominan di Fullboard Syarikah</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Total Jemaah</div>
+      <div class="kpi-label">Total Jemaah Penerbangan</div>
       <div class="kpi-value" id="kpiJemaah">-</div>
       <div class="kpi-sub" id="kpiPhdSub">PHD &amp; KBIHU: -</div>
     </div>
@@ -306,7 +306,7 @@
     <button class="tab-btn active" data-tab="ringkasan">Ringkasan Eksekutif</button>
     <button class="tab-btn" data-tab="daerah">Kanwil &amp; Asrama Haji</button>
     <button class="tab-btn" data-tab="penerbangan">Penerbangan per Embarkasi</button>
-    <button class="tab-btn" data-tab="rinci">Rincian Akun</button>
+    <button class="tab-btn" data-tab="rinci">Rincian Akun (Drill-Down)</button>
   </nav>
 
   <!-- TAB 1: RINGKASAN -->
@@ -390,7 +390,7 @@
     <div class="card">
       <h2>Biaya Penerbangan per Embarkasi (Bipih)</h2>
       <p class="desc">Total biaya gabungan Jemaah Reguler serta PHD &amp; KBIHU</p>
-      <div class="chart-wrap tall"><canvas id="chartPenerbangan"></canvas></div>
+      <div style="overflow-x:auto"><div class="chart-wrap tall" style="min-width:1050px"><canvas id="chartPenerbangan"></canvas></div></div>
     </div>
     <div class="card" style="margin-top:16px;">
       <h2>Rincian Tarif &amp; Volume per Embarkasi</h2>
@@ -808,11 +808,11 @@ function renderCharts() {
         x: { grid: { display: false } },
         y: { grid: { color: c.grid }, ticks: { callback: v => (v/1e12).toFixed(1)+'T' } }
       },
-      layout: { padding: { right: 86, top: 18 } },
+      layout: { padding: { right: 8, top: 24 } },
       plugins: {
         legend: { display: false },
-        valueLabelsPlugin: { enabled: true, formatter: v => fmtMoney(v) },
-        tooltip: { callbacks: { label: ctx => fmtMoney(ctx.raw) } }
+        valueLabelsPlugin: { enabled: true, formatter: v => v >= 1e12 ? 'Rp ' + fmtNumber(v / 1e12, 2) + ' T' : 'Rp ' + fmtNumber(v / 1e9, 1) + ' M' },
+        tooltip: { callbacks: { label: ctx => fmtRpFull(ctx.raw) } }
       }
     }
   });
